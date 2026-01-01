@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agenda UDI — Seu ano incrível começa aqui</title>
+  <meta name="description" content="Calendário de Transformação: planeje seu ano com matemática de crescimento pessoal. Simples, incrível e gratuito." />
+  <meta name="theme-color" content="#0ea5a4" />
+  <link rel="icon" href="/favicon.svg" />
+  <link href="assets/css/landing.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Paleta Tailwind custom
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              DEFAULT: '#0ea5a4', // teal/emerald do Gasta Fácil
+              2: '#10b981'
+            },
+            ink: { light:'#0b1324', dark:'#e5e7eb' },
+            muted: { light:'#475569', dark:'#9aa4b2' },
+            line: { light:'#e2e8f0', dark:'#1f2b44' }
+          },
+          boxShadow: {
+            soft: '0 6px 24px rgba(2,6,23,.08)'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-white text-ink-light dark:bg-[#0b1324] dark:text-ink-dark">
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-line-light dark:bg-[#0f1a33]/80 dark:border-line-dark">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2">
+        <span class="w-9 h-9 grid place-items-center rounded-lg border-2 border-brand-2">📅</span>
+        <div class="leading-tight">
+          <div class="flex items-center gap-2">
+            <strong class="font-semibold">AgendaUDi</strong>
+            <span class="text-xs text-white px-2 py-0.5 rounded-full bg-gradient-to-br from-brand to-brand-2 border border-white/20">CHAVES I.A™</span>
+          </div>
+          <span class="text-xs text-muted-light dark:text-muted-dark">Seu ano incrível começa aqui</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-3">
+        <a href="#como" class="px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">Como funciona</a>
+        <!-- <a href="#annia" class="px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">IA Annia</a> -->
+        <a href="#faq" class="px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">FAQ</a>
+        <a href="index.html" class="px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">Calendário</a>
+        <a href="calendario.html" class="px-3 py-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10">Sistema</a>
+        <button id="btnTheme" class="ml-1 px-3 py-2 rounded-lg border border-line-light dark:border-line-dark">Dark</button>
+      </nav>
+
+      <button id="btnLeadOpen" class="md:ml-3 inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white bg-brand hover:brightness-95 shadow-soft">
+        Usar grátis
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="relative">
+    <div class="absolute inset-0 pointer-events-none">
+      <div class="h-72 bg-gradient-to-br from-brand/10 via-brand-2/10 to-transparent blur-3xl"></div>
+    </div>
+    <div class="relative max-w-6xl mx-auto px-4 py-10 md:py-14">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h1 class="text-3xl md:text-4xl font-bold leading-tight">Seu ano incrível começa aqui.</h1>
+          <p class="mt-3 text-slate-600 dark:text-muted-dark">Planeje seu crescimento pessoal com matemática comprovada. Acompanhe eventos, ajuste eficiência e transforme sua trajetória.</p>
+          <div class="flex flex-wrap gap-3 mt-5">
+            <button id="btnLeadOpen2" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-white bg-brand hover:brightness-95 shadow-soft">Começar agora</button>
+            <a href="#como" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold border border-line-light dark:border-line-dark">Ver como funciona</a>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <span class="text-xs px-2.5 py-1 rounded-full border border-line-light dark:border-line-dark">✔️ Tempo Qualificado (a)</span>
+            <span class="text-xs px-2.5 py-1 rounded-full border border-line-light dark:border-line-dark">✔️ Eficiência (δ)</span>
+            <span class="text-xs px-2.5 py-1 rounded-full border border-line-light dark:border-line-dark">✔️ Potencial Greg</span>
+            <span class="text-xs px-2.5 py-1 rounded-full border border-line-light dark:border-line-dark">✔️ Ajuste automático</span>
+          </div>
+        </div>
+
+        <!-- Heroshot / mock -->
+        <div class="rounded-2xl border border-line-light dark:border-line-dark bg-white/70 dark:bg-[#0f1a33]/60 p-4 md:p-5 shadow-soft">
+          <div class="aspect-[16/10] rounded-xl grid place-items-center bg-gradient-to-br from-brand/20 to-brand-2/20 border border-line-light dark:border-line-dark">
+            <div class="w-10/12 space-y-3">
+              <div class="h-4 w-1/2 rounded bg-black/10 dark:bg-white/15"></div>
+              <div class="h-2.5 w-full rounded bg-black/10 dark:bg-white/10"></div>
+              <div class="h-2.5 w-10/12 rounded bg-black/10 dark:bg-white/10"></div>
+              <div class="grid grid-cols-3 gap-3 pt-3">
+                <div class="h-16 rounded-lg bg-brand/70"></div>
+                <div class="h-16 rounded-lg bg-brand"></div>
+                <div class="h-16 rounded-lg bg-brand/50"></div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center justify-between">
+            <a  href="index.html" class="text-sm font-semibold text-brand hover:underline">Acessar Calendário</a>
+            <button id="btnAnniaOpen" class="text-sm font-semibold px-3 py-1.5 rounded-lg border border-line-light dark:border-line-dark">Falar com a Annia</button> 
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como" class="max-w-6xl mx-auto px-4 py-8">
+    <div class="rounded-2xl border border-line-light dark:border-line-dark p-5 md:p-6 bg-white dark:bg-[#0f1a33]">
+      <div class="flex items-baseline justify-between">
+        <h2 class="text-xl font-semibold">Como funciona</h2>
+        <span class="text-sm text-slate-500 dark:text-muted-dark">Três passos, sem burocracia</span>
+      </div>
+      <div class="grid md:grid-cols-3 gap-4 mt-4">
+        <div class="rounded-xl border border-dashed border-line-light dark:border-line-dark p-4">
+          <div class="text-2xl">📅</div>
+          <strong>Planeje</strong>
+          <p class="text-slate-600 dark:text-muted-dark mt-1 text-sm">Defina seus objetivos anuais e distribua eventos de crescimento ao longo do ano.</p>
+        </div>
+        <div class="rounded-xl border border-dashed border-line-light dark:border-line-dark p-4">
+          <div class="text-2xl">📈</div>
+          <strong>Acompanhe</strong>
+          <p class="text-slate-600 dark:text-muted-dark mt-1 text-sm">Monitore tempo qualificado (a), eficiência (δ) e potencial Greg em tempo real.</p>
+        </div>
+        <div class="rounded-xl border border-dashed border-line-light dark:border-line-dark p-4">
+          <div class="text-2xl">🔄</div>
+          <strong>Ajuste</strong>
+          <p class="text-slate-600 dark:text-muted-dark mt-1 text-sm">O sistema recalcula automaticamente para otimizar sua trajetória de crescimento.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANNIA -->
+  <section id="annia" class="max-w-6xl mx-auto px-4 py-4">
+    <div class="rounded-2xl border border-line-light dark:border-line-dark p-5 md:p-6 bg-white dark:bg-[#0f1a33]">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold">Conheça a Annia — sua IA financeira</h2>
+        <button id="btnAnniaOpen2" class="px-3 py-2 rounded-xl border border-line-light dark:border-line-dark">Abrir chat</button>
+      </div>
+      <p class="mt-2 text-slate-600 dark:text-muted-dark">A Annia te ajuda a descrever gastos, organizar categorias, sugerir economias e evoluir metas. No MVP, o chat é simulado; depois, ativamos a API real.</p>
+    </div>
+  </section>
+
+  <!-- ANUNCIE -->
+  <section id="anuncie" class="max-w-6xl mx-auto px-4 py-4">
+    <div class="flex items-baseline justify-between">
+      <h2 class="text-xl font-semibold">Espaço de anúncios</h2>
+      <span class="text-sm text-slate-500 dark:text-muted-dark">Monetização simples e transparente</span>
+    </div>
+
+    <!-- Hero local sponsor -->
+    <div class="mt-4 rounded-2xl overflow-hidden border border-line-light dark:border-line-dark bg-gradient-to-r from-brand/25 to-brand-2/25">
+      <div class="p-6 md:p-8 text-white bg-black/35">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/50 bg-white/15 text-sm">Patrocinado local</span>
+        <h3 class="text-2xl font-semibold mt-3">Destaque seu negócio no Calendário de Transformação</h3>
+        <p class="opacity-90">Segmentação simples e curadoria pela Irene. Alcance usuários focados em crescimento pessoal.</p>
+        <div class="flex gap-3 mt-3">
+          <a href="#contato" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold text-black bg-white">Quero anunciar</a>
+          <a href="#midia-kit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl font-semibold border border-white/60 text-white">Ver mídia kit</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vitrine local -->
+    <div class="grid md:grid-cols-3 gap-4 mt-4">
+      <!-- Card parceiro 
+      <div class="rounded-xl border border-line-light dark:border-line-dark p-4 bg-white dark:bg-[#0f1a33]">
+        <div class="h-16 rounded-lg bg-gradient-to-br from-brand to-brand-2"></div>
+        <div class="mt-3">
+          <strong>Seu negócio aqui</strong>
+          <p class="text-sm text-slate-600 dark:text-muted-dark">Texto curto do parceiro e CTA.</p>
+        </div>
+        <a href="#" class="mt-3 inline-block text-brand font-semibold hover:underline">Saiba mais</a>
+      </div>
+      <div class="rounded-xl border border-line-light dark:border-line-dark p-4 bg-white dark:bg-[#0f1a33]">
+        <div class="h-16 rounded-lg bg-gradient-to-br from-brand to-brand-2"></div>
+        <div class="mt-3">
+          <strong>Seu negócio aqui</strong>
+          <p class="text-sm text-slate-600 dark:text-muted-dark">Texto curto do parceiro e CTA.</p>
+        </div>
+        <a href="#" class="mt-3 inline-block text-brand font-semibold hover:underline">Saiba mais</a>
+      </div>
+      <div class="rounded-xl border border-line-light dark:border-line-dark p-4 bg-white dark:bg-[#0f1a33]">
+        <div class="h-16 rounded-lg bg-gradient-to-br from-brand to-brand-2"></div>
+        <div class="mt-3">
+          <strong>Seu negócio aqui</strong>
+          <p class="text-sm text-slate-600 dark:text-muted-dark">Texto curto do parceiro e CTA.</p>
+        </div>
+        <a href="#" class="mt-3 inline-block text-brand font-semibold hover:underline">Saiba mais</a>
+      </div> -->
+    </div>
+
+    <!-- Slot AdSense -->
+    <div class="mt-4 rounded-xl border border-dashed border-line-light dark:border-line-dark p-6 text-center text-slate-500 dark:text-muted-dark">
+      [AdSense aqui — inserir script oficial quando publicar o domínio]
+      <!-- Ex.: 
+      <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=XXXX" crossorigin="anonymous"></script>
+      <ins class="adsbygoogle" style="display:block" data-ad-format="auto" data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+      -->
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="max-w-6xl mx-auto px-4 py-6">
+    <div class="rounded-2xl border border-line-light dark:border-line-dark p-5 md:p-6 bg-white dark:bg-[#0f1a33]">
+      <h2 class="text-xl font-semibold mb-3">Perguntas frequentes</h2>
+      <div class="space-y-3">
+        <details class="rounded-xl border border-line-light dark:border-line-dark p-4">
+          <summary class="font-semibold cursor-pointer">O Calendário de Transformação é gratuito?</summary>
+          <p class="mt-2 text-slate-600 dark:text-muted-dark">Sim. Mantemos o projeto com AdSense e a Vitrine Local.</p>
+        </details>
+        <details class="rounded-xl border border-line-light dark:border-line-dark p-4">
+          <summary class="font-semibold cursor-pointer">Como funciona o planejamento de objetivos e eventos?</summary>
+          <p class="mt-2 text-slate-600 dark:text-muted-dark">Você define seus objetivos anuais e o sistema distribui eventos de crescimento ao longo do ano, ajustando automaticamente.</p>
+        </details>
+        <details class="rounded-xl border border-line-light dark:border-line-dark p-4">
+          <summary class="font-semibold cursor-pointer">Posso adicionar eventos?</summary>
+          <p class="mt-2 text-slate-600 dark:text-muted-dark">Sim. O intuiro é manter uma analise eficiente.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-line-light dark:border-line-dark mt-10">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex flex-col md:flex-row items-center justify-between gap-2 text-sm text-slate-600 dark:text-muted-dark">
+      <div>Calendário de Transformação™ • um produto <strong>CHAVES I.A™</strong></div>
+      <nav class="flex items-center gap-4">
+        <a href="/termos.html" class="hover:underline">Termos</a>
+        <a href="/privacidade.html" class="hover:underline">Privacidade</a>
+        <a href="mailto:contato@gastafacil.com.br" class="hover:underline">Contato</a>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- MODAL: Lead Capture -->
+  <div id="leadModal" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-black/60" data-close="lead"></div>
+    <div class="relative max-w-lg mx-auto mt-24 rounded-2xl bg-white dark:bg-[#0f1a33] border border-line-light dark:border-line-dark p-6 shadow-soft">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-semibold">Quero começar agora</h3>
+        <button class="px-3 py-1.5 rounded-lg border border-line-light dark:border-line-dark" data-close="lead">Fechar</button>
+      </div>
+      <p class="mt-1 text-sm text-slate-600 dark:text-muted-dark">Deixe seu contato e enviaremos o acesso e novidades.</p>
+      <form id="leadForm" class="grid grid-cols-1 gap-3 mt-4">
+        <input id="leadNome" required placeholder="Seu nome" class="w-full px-3 py-2 rounded-xl border border-line-light dark:border-line-dark bg-transparent" />
+        <input id="leadEmail" required type="email" placeholder="Seu e-mail" class="w-full px-3 py-2 rounded-xl border border-line-light dark:border-line-dark bg-transparent" />
+        <input id="leadZap" placeholder="WhatsApp (opcional)" class="w-full px-3 py-2 rounded-xl border border-line-light dark:border-line-dark bg-transparent" />
+        <button class="mt-2 inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl font-semibold text-white bg-brand hover:brightness-95">Enviar</button>
+        <p id="leadMsg" class="hidden text-sm"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Chat Annia (Mock) -->
+  <div id="anniaModal" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-black/60" data-close="annia"></div>
+    <div class="relative max-w-2xl mx-auto mt-16 rounded-2xl bg-white dark:bg-[#0f1a33] border border-line-light dark:border-line-dark p-0 shadow-soft">
+      <div class="flex items-center justify-between px-5 py-3 border-b border-line-light dark:border-line-dark">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full grid place-items-center bg-gradient-to-br from-brand to-brand-2 text-white">A</div>
+          <strong>Annia • IA de Crescimento Pessoal</strong>
+        </div>
+        <button class="px-3 py-1.5 rounded-lg border border-line-light dark:border-line-dark" data-close="annia">Fechar</button>
+      </div>
+      <div class="p-5 max-h-[60vh] overflow-auto space-y-3" id="anniaChat">
+        <!-- Mensagens mock -->
+        <div class="flex gap-3 items-start">
+          <div class="w-8 h-8 rounded-full grid place-items-center bg-gradient-to-br from-brand to-brand-2 text-white">A</div>
+          <div class="bg-black/5 dark:bg-white/10 px-3 py-2 rounded-xl">
+            <p class="text-sm">Oi! Sou a Annia. Quer começar definindo seus objetivos anuais e ajustando sua eficiência (δ) para otimizar o Greg?</p>
+          </div>
+        </div>
+        <div class="flex gap-3 items-start justify-end">
+          <div class="bg-brand text-white px-3 py-2 rounded-xl max-w-[75%]">
+            <p class="text-sm">Quero focar em crescimento profissional e meu δ está em 0.8.</p>
+          </div>
+        </div>
+        <div class="flex gap-3 items-start">
+          <div class="w-8 h-8 rounded-full grid place-items-center bg-gradient-to-br from-brand to-brand-2 text-white">A</div>
+          <div class="bg-black/5 dark:bg-white/10 px-3 py-2 rounded-xl">
+            <p class="text-sm">Excelente! δ=0.8 mostra boa eficiência. Vamos planejar eventos de expansão para aumentar seu a (tempo qualificado). Próximo passo: definir metas mensais. 🙂</p>
+          </div>
+        </div>
+      </div>
+      <div class="p-5 border-t border-line-light dark:border-line-dark flex items-center gap-2">
+        <input id="anniaInput" placeholder="Digite sua mensagem (mock no MVP)" class="flex-1 px-3 py-2 rounded-xl border border-line-light dark:border-line-dark bg-transparent"/>
+        <button id="anniaSend" class="px-3 py-2 rounded-xl font-semibold text-white bg-brand">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== Tema (dark/light)
+    const THEME_KEY='GF_THEME';
+    const applyTheme = t => { document.documentElement.classList.toggle('dark', t==='dark'); localStorage.setItem(THEME_KEY,t); };
+    applyTheme(localStorage.getItem(THEME_KEY)||'light');
+    document.getElementById('btnTheme')?.addEventListener('click',()=>{
+      const cur = localStorage.getItem(THEME_KEY)||'light';
+      applyTheme(cur==='light'?'dark':'light');
+    });
+
+    // ===== Registrar Service Worker para PWA e notificações
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/service-worker.js')
+        .then(registration => {
+          console.log('Service Worker registrado:', registration);
+        })
+        .catch(error => {
+          console.error('Erro ao registrar Service Worker:', error);
+        });
+    }
+
+    // ===== Links úteis (ajuste quando publicar)
+    document.getElementById('linkApp')?.setAttribute('href','app/app_v1_7_1.html'); // ou URL final do app
+
+    // ===== Modal helpers
+    const leadModal = document.getElementById('leadModal');
+    const anniaModal = document.getElementById('anniaModal');
+
+    const open = el => el.classList.remove('hidden');
+    const close = el => el.classList.add('hidden');
+
+    document.getElementById('btnLeadOpen')?.addEventListener('click',()=>open(leadModal));
+    document.getElementById('btnLeadOpen2')?.addEventListener('click',()=>open(leadModal));
+    document.querySelectorAll('[data-close="lead"]').forEach(b=>b.addEventListener('click',()=>close(leadModal)));
+
+    document.getElementById('btnAnniaOpen')?.addEventListener('click',()=>open(anniaModal));
+    document.getElementById('btnAnniaOpen2')?.addEventListener('click',()=>open(anniaModal));
+    document.querySelectorAll('[data-close="annia"]').forEach(b=>b.addEventListener('click',()=>close(anniaModal)));
+
+    // Fecha modais com ESC
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){ close(leadModal); close(anniaModal); }
+    });
+
+    // ===== Lead form (simples/local — plugue seu backend depois)
+    const leadForm = document.getElementById('leadForm');
+    leadForm?.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const nome = document.getElementById('leadNome').value.trim();
+      const email= document.getElementById('leadEmail').value.trim();
+      const zap  = document.getElementById('leadZap').value.trim();
+      // Aqui você pode: fetch('/api/leads', {method:'POST', body:JSON.stringify({...})})
+      const ok = !!nome && !!email;
+      const msg = document.getElementById('leadMsg');
+      if(ok){
+        msg.className='text-green-600 dark:text-green-400 text-sm';
+        msg.textContent='Pronto! Em breve você receberá o acesso. Obrigado 🚀';
+        msg.classList.remove('hidden');
+        leadForm.reset();
+        setTimeout(()=>close(leadModal), 1200);
+      } else {
+        msg.className='text-red-600 dark:text-red-400 text-sm';
+        msg.textContent='Preencha nome e e-mail válidos.';
+        msg.classList.remove('hidden');
+      }
+    });
+
+    // ===== Chat Annia (mock simples)
+    const chat = document.getElementById('anniaChat');
+    const anniaInput = document.getElementById('anniaInput');
+    const anniaSend = document.getElementById('anniaSend');
+    anniaSend?.addEventListener('click', ()=>{
+      const text = (anniaInput.value||'').trim();
+      if(!text) return;
+      // sua msg
+      const mine = document.createElement('div');
+      mine.className='flex gap-3 items-start justify-end';
+      mine.innerHTML=`<div class="bg-brand text-white px-3 py-2 rounded-xl max-w-[75%]"><p class="text-sm"></p></div>`;
+      mine.querySelector('p').textContent = text;
+      chat.appendChild(mine);
+      chat.scrollTop = chat.scrollHeight;
+      anniaInput.value='';
+      // resposta mock
+      setTimeout(()=>{
+        const bot = document.createElement('div');
+        bot.className='flex gap-3 items-start';
+        bot.innerHTML=`
+          <div class="w-8 h-8 rounded-full grid place-items-center bg-gradient-to-br from-brand to-brand-2 text-white">A</div>
+          <div class="bg-black/5 dark:bg-white/10 px-3 py-2 rounded-xl">
+            <p class="text-sm">Entendi. Vou anotar e sugerir um plano simples: 1) Definir objetivos anuais, 2) Otimizar eficiência (δ), 3) Planejar eventos de crescimento. Quer começar definindo seus objetivos?</p>
+          </div>`;
+        chat.appendChild(bot);
+        chat.scrollTop = chat.scrollHeight;
+      }, 600);
+    });
+    anniaInput?.addEventListener('keydown', e=>{ if(e.key==='Enter') anniaSend.click(); });
+  </script>
+</body>
+</html>

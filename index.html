@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendário de Transformação</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/notification-manager.js"></script>
+    <script src="js/calendario-app.js"></script>
+    <link rel="manifest" href="manifest.json">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+        
+        /* Sidebar com Sistema */
+        .sidebar {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #334155;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .system-status {
+            margin-bottom: 25px;
+        }
+        
+        .status-card {
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .status-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #60a5fa;
+            margin: 5px 0;
+        }
+        
+        .calendar-module {
+            flex: 1;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .calendar-day-header {
+            text-align: center;
+            padding: 15px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 8px;
+            font-weight: bold;
+            color: #94a3b8;
+        }
+        
+        .calendar-day {
+            background: rgba(30, 41, 59, 0.4);
+            border-radius: 10px;
+            padding: 15px;
+            min-height: 120px;
+            border: 1px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            background: rgba(30, 41, 59, 0.6);
+        }
+        
+        .calendar-day.current-day {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .day-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #f1f5f9;
+            margin-bottom: 10px;
+        }
+        
+        .event-badge {
+            background: #3b82f6;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .event-badge.expansion {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .event-badge.consolidation {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        
+        .event-badge.neutral {
+            background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        }
+        
+        .add-event-btn {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .calendar-day:hover .add-event-btn {
+            opacity: 1;
+        }
+        
+        .event-form {
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 15px;
+            padding: 30px;
+            border: 1px solid #334155;
+            margin-top: 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: rgba(51, 65, 85, 0.5);
+            border: 1px solid #475569;
+            border-radius: 8px;
+            color: #f1f5f9;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        .impact-slider {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 10px;
+        }
+        
+        .impact-value {
+            min-width: 40px;
+            text-align: center;
+            font-weight: bold;
+            color: #22d3ee;
+        }
+        
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .events-list {
+            margin-top: 30px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .event-item {
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #3b82f6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .event-item.expansion {
+            border-left-color: #10b981;
+        }
+        
+        .event-item.consolidation {
+            border-left-color: #f59e0b;
+        }
+        
+        .event-actions button {
+            background: none;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        
+        .auto-adjust-section {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        .adjust-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .adjust-option {
+            text-align: center;
+            padding: 15px;
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .adjust-option:hover {
+            background: rgba(51, 65, 85, 0.5);
+            transform: translateY(-3px);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid #334155;
+        }
+        
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+                margin-bottom: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar do Sistema -->
+        <div class="sidebar">
+            <h2 style="color: #60a5fa; margin-bottom: 20px;">⚙️ Sistema de Progresso</h2>
+            
+            <div class="system-status">
+                <div class="status-card">
+                    <div>Tempo Qualificado (a)</div>
+                    <div class="status-value" id="current-a">12.5</div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">meses acumulados</div>
+                </div>
+                
+                <div class="status-card">
+                    <div>Eficiência (δ)</div>
+                    <div class="status-value" id="current-delta">0.9</div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">
+                        <span id="delta-status">Boa eficiência</span>
+                        <input type="range" id="delta-slider" min="0.5" max="2.0" step="0.1" value="0.9" style="width: 100%; margin-top: 10px;">
+                    </div>
+                </div>
+                
+                <div class="status-card">
+                    <div>Progresso Real</div>
+                    <div class="status-value" id="progress-real">5.2</div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">
+                        <div style="background: #334155; height: 8px; border-radius: 4px; margin-top: 5px;">
+                            <div id="progress-bar" style="background: linear-gradient(90deg, #10b981, #3b82f6); height: 100%; width: 52%; border-radius: 4px;"></div>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; margin-top: 5px;">
+                            <span>Estagnação</span>
+                            <span>Transformação</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="status-card">
+                    <div>Última Decisão</div>
+                    <div class="status-value" id="last-decision" style="color: #f59e0b;">Consolidação</div>
+                    <div style="font-size: 0.9rem; color: #94a3b8;">Próximo ciclo: <span id="next-cycle-date">01/04/2024</span></div>
+                </div>
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="advanceSystemCycle()">
+                ⏭️ Avançar Ciclo do Sistema
+            </button>
+            
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #334155;">
+                <h4 style="color: #cbd5e1; margin-bottom: 15px;">📊 Estatísticas do Mês</h4>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; color: #10b981; font-weight: bold;" id="expansion-count">3</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">Expansões</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="font-size: 1.5rem; color: #f59e0b; font-weight: bold;" id="consolidation-count">2</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">Consolidações</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Módulo de Calendário -->
+        <div class="calendar-module">
+            <div class="calendar-header">
+                <div>
+                    <h1 style="color: #60a5fa;">📅 Calendário de Transformação</h1>
+                    <p style="color: #94a3b8;">Adicione eventos e ajuste automaticamente seu progresso</p>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" onclick="previousMonth()">◀</button>
+                    <h2 id="current-month" style="color: #f1f5f9;">Março 2024</h2>
+                    <button class="btn btn-secondary" onclick="nextMonth()">▶</button>
+                </div>
+            </div>
+            
+            <!-- Grid do Calendário -->
+            <div class="calendar-grid" id="calendar-grid">
+                <!-- Dias da semana -->
+                <div class="calendar-day-header">Dom</div>
+                <div class="calendar-day-header">Seg</div>
+                <div class="calendar-day-header">Ter</div>
+                <div class="calendar-day-header">Qua</div>
+                <div class="calendar-day-header">Qui</div>
+                <div class="calendar-day-header">Sex</div>
+                <div class="calendar-day-header">Sáb</div>
+                
+                <!-- Dias serão gerados por JavaScript -->
+            </div>
+            
+            <!-- Formulário de Evento -->
+            <div class="event-form">
+                <h3 style="color: #60a5fa; margin-bottom: 20px;">➕ Adicionar Evento</h3>
+                
+                <div class="form-group">
+                    <label for="event-date">Data do Evento</label>
+                    <input type="date" id="event-date" value="2024-03-15">
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-type">Tipo de Evento</label>
+                    <select id="event-type">
+                        <option value="expansion">🚀 Expansão (Novas habilidades, riscos)</option>
+                        <option value="consolidation">🔄 Consolidação (Processos, integração)</option>
+                        <option value="neutral">⚖️ Neutro (Manutenção, equilíbrio)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-title">Título do Evento</label>
+                    <input type="text" id="event-title" placeholder="Ex: Curso de JavaScript avançado">
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-duration">Duração (horas)</label>
+                    <input type="number" id="event-duration" min="1" max="24" value="2">
+                </div>
+                
+                <div class="form-group">
+                    <label>Impacto no δ (Eficiência)</label>
+                    <div class="impact-slider">
+                        <span style="color: #ef4444;">-0.3</span>
+                        <input type="range" id="impact-slider" min="-30" max="30" value="0" style="flex: 1;">
+                        <span style="color: #10b981;">+0.3</span>
+                        <div class="impact-value" id="impact-value">0.00</div>
+                    </div>
+                    <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 5px;">
+                        <span id="impact-desc">Evento neutro - sem ajuste no δ</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="event-description">Descrição/Observações</label>
+                    <textarea id="event-description" placeholder="Descreva o que aconteceu, aprendizados, sentimentos..."></textarea>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-secondary" onclick="clearForm()">Limpar</button>
+                    <button class="btn btn-primary" onclick="addEvent()">Adicionar Evento</button>
+                </div>
+            </div>
+            
+            <!-- Lista de Eventos do Mês -->
+            <div class="events-list">
+                <h3 style="color: #60a5fa; margin-bottom: 20px;">📋 Eventos de <span id="current-month-events">Março 2024</span></h3>
+                <div id="events-container">
+                    <!-- Eventos serão renderizados aqui -->
+                </div>
+            </div>
+            
+            <!-- Ajuste Automático -->
+            <div class="auto-adjust-section">
+                <h3 style="color: #10b981; margin-bottom: 15px;">🤖 Ajuste Automático do Sistema</h3>
+                <p style="color: #94a3b8; margin-bottom: 15px;">
+                    Com base nos eventos deste mês, o sistema pode sugerir ajustes no seu δ (eficiência):
+                </p>
+                
+                <div class="adjust-options">
+                    <div class="adjust-option" onclick="applyAutoAdjust('conservative')">
+                        <div style="font-size: 2rem;">📊</div>
+                        <div style="font-weight: bold; margin: 10px 0;">Ajuste Conservador</div>
+                        <div style="font-size: 0.9rem; color: #94a3b8;">
+                            Baseado na média dos eventos
+                        </div>
+                    </div>
+                    
+                    <div class="adjust-option" onclick="applyAutoAdjust('aggressive')">
+                        <div style="font-size: 2rem;">⚡</div>
+                        <div style="font-weight: bold; margin: 10px 0;">Ajuste Agressivo</div>
+                        <div style="font-size: 0.9rem; color: #94a3b8;">
+                            Para máximo crescimento
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: rgba(51, 65, 85, 0.3); border-radius: 8px;">
+                    <div style="color: #cbd5e1; font-weight: bold;">Sugestão Atual:</div>
+                    <div id="suggestion-text" style="margin-top: 10px; color: #22d3ee;">
+                        Analisando seus eventos... (adicione eventos para ver sugestões)
+                    </div>
+                    <button class="btn" style="margin-top: 15px; background: #8b5cf6;" onclick="calculateSuggestion()">
+                        🔄 Calcular Sugestão
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Detalhes do Evento -->
+    <div class="modal" id="event-modal">
+        <div class="modal-content">
+            <h3 id="modal-title" style="color: #60a5fa;">Detalhes do Evento</h3>
+            <div id="modal-content">
+                <!-- Conteúdo dinâmico -->
+            </div>
+            <div class="form-actions" style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="closeModal()">Fechar</button>
+                <button class="btn" style="background: #ef4444;" onclick="deleteEvent()">Excluir Evento</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado do sistema
+        let systemState = {
+            a: 12.5,
+            delta: 0.9,
+            lastDecision: 'consolidation',
+            lastUpdate: '2024-03-01'
+        };
+
+        // Estado do calendário
+        let calendarState = {
+            currentDate: new Date(),
+            events: {},
+            selectedEvent: null
+        };
+
+        // Canal de sincronização entre abas
+        const syncChannel = new BroadcastChannel('transformation-sync');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            loadState();
+            renderCalendar();
+            updateSystemDisplay();
+            loadEvents();
+            renderEvents();
+
+            // Event listeners
+            document.getElementById('impact-slider').addEventListener('input', updateImpactValue);
+            document.getElementById('event-type').addEventListener('change', updateImpactDescription);
+            document.getElementById('delta-slider').addEventListener('input', updateDelta);
+
+            // Set today's date as default
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('event-date').value = today;
+
+            // Registrar Service Worker para PWA e notificações
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado:', registration);
+                    })
+                    .catch(error => {
+                        console.error('Erro ao registrar Service Worker:', error);
+                    });
+            }
+        });
+
+        // Sistema de progresso
+        function advanceSystemCycle() {
+            const greg = calculateGreg();
+            let decision, newA;
+            
+            if (greg > systemState.a) {
+                decision = 'expansion';
+                const advancement = greg * (systemState.a / (systemState.a + 1));
+                newA = systemState.a + advancement;
+            } else {
+                decision = 'consolidation';
+                newA = Math.max(1, systemState.a / 3);
+            }
+            
+            systemState.a = parseFloat(newA.toFixed(2));
+            systemState.lastDecision = decision;
+            systemState.lastUpdate = new Date().toISOString().split('T')[0];
+            
+            updateSystemDisplay();
+            saveState();
+            
+            // Atualizar estatísticas
+            updateStatistics();
+            
+            alert(`Ciclo avançado! Nova decisão: ${decision === 'expansion' ? 'EXPANSÃO' : 'CONSOLIDAÇÃO'}`);
+        }
+
+        function calculateGreg() {
+            const numerator = 81 - Math.pow(systemState.a, 2);
+            return systemState.a === 0 ? 81 / systemState.delta : numerator / (systemState.delta * systemState.a);
+        }
+
+        function updateDelta() {
+            const slider = document.getElementById('delta-slider');
+            systemState.delta = parseFloat(slider.value);
+            updateSystemDisplay();
+            saveState();
+        }
+
+        function updateSystemDisplay() {
+            document.getElementById('current-a').textContent = systemState.a.toFixed(2);
+            document.getElementById('current-delta').textContent = systemState.delta.toFixed(2);
+            document.getElementById('last-decision').textContent = 
+                systemState.lastDecision === 'expansion' ? 'Expansão' : 'Consolidação';
+            
+            // Cor da decisão
+            const decisionEl = document.getElementById('last-decision');
+            decisionEl.style.color = systemState.lastDecision === 'expansion' ? '#10b981' : '#f59e0b';
+            
+            // Progresso real
+            const progressReal = calculateProgressReal();
+            document.getElementById('progress-real').textContent = progressReal.toFixed(2);
+            const progressPercent = Math.min(100, progressReal * 10);
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            
+            // Status do delta
+            const statusEl = document.getElementById('delta-status');
+            if (systemState.delta < 0.8) {
+                statusEl.textContent = 'Alta eficiência';
+                statusEl.style.color = '#10b981';
+            } else if (systemState.delta > 1.5) {
+                statusEl.textContent = 'Alta dispersão';
+                statusEl.style.color = '#ef4444';
+            } else {
+                statusEl.textContent = 'Boa eficiência';
+                statusEl.style.color = '#f59e0b';
+            }
+            
+            // Data do próximo ciclo
+            const nextDate = new Date(systemState.lastUpdate);
+            nextDate.setMonth(nextDate.getMonth() + 1);
+            document.getElementById('next-cycle-date').textContent = 
+                nextDate.toLocaleDateString('pt-BR');
+        }
+
+        function calculateProgressReal() {
+            const completionRate = 0.7; // Taxa de conclusão base
+            return systemState.a * (1 / systemState.delta) * completionRate;
+        }
+
+        // Calendário
+        function renderCalendar() {
+            const grid = document.getElementById('calendar-grid');
+            const monthYear = document.getElementById('current-month');
+            const monthEvents = document.getElementById('current-month-events');
+            
+            // Limpar dias antigos (mantendo cabeçalhos)
+            while (grid.children.length > 7) {
+                grid.removeChild(grid.lastChild);
+            }
+            
+            // Atualizar título
+            const options = { month: 'long', year: 'numeric' };
+            const monthStr = calendarState.currentDate.toLocaleDateString('pt-BR', options);
+            monthYear.textContent = monthStr.charAt(0).toUpperCase() + monthStr.slice(1);
+            monthEvents.textContent = monthStr.charAt(0).toUpperCase() + monthStr.slice(1);
+            
+            // Primeiro dia do mês
+            const firstDay = new Date(
+                calendarState.currentDate.getFullYear(),
+                calendarState.currentDate.getMonth(),
+                1
+            );
+            
+            // Último dia do mês
+            const lastDay = new Date(
+                calendarState.currentDate.getFullYear(),
+                calendarState.currentDate.getMonth() + 1,
+                0
+            );
+            
+            // Dias do mês anterior
+            const startingDay = firstDay.getDay();
+            
+            // Preencher dias vazios
+            for (let i = 0; i < startingDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day';
+                emptyDay.style.opacity = '0.3';
+                emptyDay.innerHTML = `<div class="day-number">${
+                    new Date(
+                        calendarState.currentDate.getFullYear(),
+                        calendarState.currentDate.getMonth(),
+                        -startingDay + i + 1
+                    ).getDate()
+                }</div>`;
+                grid.appendChild(emptyDay);
+            }
+            
+            // Dias do mês atual
+            const today = new Date();
+            const currentMonthStr = calendarState.currentDate.toISOString().slice(0, 7);
+            
+            for (let day = 1; day <= lastDay.getDate(); day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                
+                // Verificar se é hoje
+                const dateStr = `${calendarState.currentDate.getFullYear()}-${String(calendarState.currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                if (
+                    today.getDate() === day &&
+                    today.getMonth() === calendarState.currentDate.getMonth() &&
+                    today.getFullYear() === calendarState.currentDate.getFullYear()
+                ) {
+                    dayElement.classList.add('current-day');
+                }
+                
+                dayElement.innerHTML = `
+                    <div class="day-number">${day}</div>
+                    <div id="events-${dateStr}"></div>
+                    <button class="add-event-btn" onclick="openAddEvent('${dateStr}')">+</button>
+                `;
+                
+                dayElement.onclick = () => showDayEvents(dateStr);
+                grid.appendChild(dayElement);
+                
+                // Renderizar eventos deste dia
+                renderDayEvents(dateStr);
+            }
+        }
+
+        function previousMonth() {
+            calendarState.currentDate.setMonth(calendarState.currentDate.getMonth() - 1);
+            renderCalendar();
+            renderEvents();
+        }
+
+        function nextMonth() {
+            calendarState.currentDate.setMonth(calendarState.currentDate.getMonth() + 1);
+            renderCalendar();
+            renderEvents();
+        }
+
+        // Eventos
+        function addEvent() {
+            const date = document.getElementById('event-date').value;
+            const type = document.getElementById('event-type').value;
+            const title = document.getElementById('event-title').value.trim();
+            const duration = parseInt(document.getElementById('event-duration').value);
+            const impact = parseFloat(document.getElementById('impact-value').textContent);
+            const description = document.getElementById('event-description').value.trim();
+
+            if (!title) {
+                alert('Por favor, insira um título para o evento.');
+                return;
+            }
+
+            const event = {
+                id: Date.now(),
+                date,
+                type,
+                title,
+                duration,
+                impact,
+                description,
+                createdAt: new Date().toISOString()
+            };
+
+            // Adicionar ao estado
+            if (!calendarState.events[date]) {
+                calendarState.events[date] = [];
+            }
+            calendarState.events[date].push(event);
+
+            // Renderizar
+            renderDayEvents(date);
+            renderEvents();
+
+            // Limpar formulário
+            clearForm();
+
+            // Salvar
+            saveEvents();
+
+            // Atualizar estatísticas
+            updateStatistics();
+
+            // Agendar notificações para o novo evento
+            if (window.notificationManager) {
+                window.notificationManager.agendarNotificacaoEvento(event);
+            }
+
+            alert('Evento adicionado com sucesso!');
+        }
+
+        function renderDayEvents(dateStr) {
+            const container = document.getElementById(`events-${dateStr}`);
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            if (calendarState.events[dateStr]) {
+                calendarState.events[dateStr].forEach(event => {
+                    const badge = document.createElement('div');
+                    badge.className = `event-badge ${event.type}`;
+                    badge.innerHTML = `
+                        <span>${event.title.substring(0, 15)}${event.title.length > 15 ? '...' : ''}</span>
+                        <span>${event.duration}h</span>
+                    `;
+                    badge.onclick = (e) => {
+                        e.stopPropagation();
+                        showEventDetails(event);
+                    };
+                    container.appendChild(badge);
+                });
+            }
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('events-container');
+            const currentMonthStr = calendarState.currentDate.toISOString().slice(0, 7);
+            
+            // Filtrar eventos do mês atual
+            const monthEvents = [];
+            for (const [date, events] of Object.entries(calendarState.events)) {
+                if (date.startsWith(currentMonthStr)) {
+                    events.forEach(event => {
+                        monthEvents.push({...event, date});
+                    });
+                }
+            }
+            
+            // Ordenar por data
+            monthEvents.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            // Renderizar
+            container.innerHTML = '';
+            
+            if (monthEvents.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                        <div style="font-size: 3rem; margin-bottom: 20px;">📅</div>
+                        <p>Nenhum evento registrado este mês.</p>
+                        <p>Adicione eventos para acompanhar seu progresso!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            monthEvents.forEach(event => {
+                const eventEl = document.createElement('div');
+                eventEl.className = `event-item ${event.type}`;
+                eventEl.innerHTML = `
+                    <div>
+                        <div style="font-weight: bold; color: #f1f5f9;">${event.title}</div>
+                        <div style="font-size: 0.9rem; color: #94a3b8; margin-top: 5px;">
+                            ${new Date(event.date).toLocaleDateString('pt-BR')} • 
+                            ${event.duration}h • 
+                            <span style="color: ${event.type === 'expansion' ? '#10b981' : event.type === 'consolidation' ? '#f59e0b' : '#8b5cf6'}">
+                                ${event.type === 'expansion' ? 'Expansão' : event.type === 'consolidation' ? 'Consolidação' : 'Neutro'}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <button onclick="editEvent(${event.id})">✏️</button>
+                        <button onclick="deleteEventById(${event.id})">🗑️</button>
+                    </div>
+                `;
+                eventEl.onclick = () => showEventDetails(event);
+                container.appendChild(eventEl);
+            });
+        }
+
+        function showEventDetails(event) {
+            calendarState.selectedEvent = event;
+            
+            const modal = document.getElementById('event-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            
+            modalTitle.textContent = event.title;
+            
+            const typeMap = {
+                expansion: '🚀 Expansão',
+                consolidation: '🔄 Consolidação',
+                neutral: '⚖️ Neutro'
+            };
+            
+            modalContent.innerHTML = `
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 0.9rem;">Data</div>
+                    <div style="color: #f1f5f9; font-size: 1.1rem;">${new Date(event.date).toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 0.9rem;">Tipo</div>
+                    <div style="color: ${event.type === 'expansion' ? '#10b981' : event.type === 'consolidation' ? '#f59e0b' : '#8b5cf6'}; font-size: 1.1rem;">
+                        ${typeMap[event.type]}
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 0.9rem;">Duração</div>
+                    <div style="color: #f1f5f9; font-size: 1.1rem;">${event.duration} horas</div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 0.9rem;">Impacto no δ</div>
+                    <div style="color: ${event.impact > 0 ? '#10b981' : event.impact < 0 ? '#ef4444' : '#94a3b8'}; font-size: 1.1rem;">
+                        ${event.impact > 0 ? '+' : ''}${event.impact.toFixed(2)}
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 15px;">
+                    <div style="color: #94a3b8; font-size: 0.9rem;">Descrição</div>
+                    <div style="color: #f1f5f9; font-size: 1.1rem; margin-top: 5px; line-height: 1.5;">${event.description || 'Sem descrição'}</div>
+                </div>
+                
+                <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #334155; font-size: 0.9rem; color: #94a3b8;">
+                    Criado em: ${new Date(event.createdAt).toLocaleDateString('pt-BR')}
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('event-modal').style.display = 'none';
+            calendarState.selectedEvent = null;
+        }
+
+        function deleteEvent() {
+            if (!calendarState.selectedEvent) return;
+            
+            if (confirm('Tem certeza que deseja excluir este evento?')) {
+                const event = calendarState.selectedEvent;
+                const date = event.date;
+                
+                // Remover do estado
+                calendarState.events[date] = calendarState.events[date].filter(e => e.id !== event.id);
+                if (calendarState.events[date].length === 0) {
+                    delete calendarState.events[date];
+                }
+                
+                // Atualizar interface
+                renderDayEvents(date);
+                renderEvents();
+                updateStatistics();
+                saveEvents();
+                closeModal();
+                
+                alert('Evento excluído com sucesso!');
+            }
+        }
+
+        function deleteEventById(eventId) {
+            // Encontrar o evento
+            for (const [date, events] of Object.entries(calendarState.events)) {
+                const eventIndex = events.findIndex(e => e.id === eventId);
+                if (eventIndex !== -1) {
+                    if (confirm('Tem certeza que deseja excluir este evento?')) {
+                        events.splice(eventIndex, 1);
+                        if (events.length === 0) {
+                            delete calendarState.events[date];
+                        }
+                        
+                        renderDayEvents(date);
+                        renderEvents();
+                        updateStatistics();
+                        saveEvents();
+                    }
+                    return;
+                }
+            }
+        }
+
+        function editEvent(eventId) {
+            // Encontrar o evento
+            for (const [date, events] of Object.entries(calendarState.events)) {
+                const event = events.find(e => e.id === eventId);
+                if (event) {
+                    // Preencher formulário
+                    document.getElementById('event-date').value = event.date;
+                    document.getElementById('event-type').value = event.type;
+                    document.getElementById('event-title').value = event.title;
+                    document.getElementById('event-duration').value = event.duration;
+                    document.getElementById('impact-value').textContent = event.impact.toFixed(2);
+                    document.getElementById('event-description').value = event.description;
+                    
+                    // Remover evento antigo
+                    const eventIndex = events.findIndex(e => e.id === eventId);
+                    events.splice(eventIndex, 1);
+                    if (events.length === 0) {
+                        delete calendarState.events[date];
+                    }
+                    
+                    alert('Evento carregado para edição. Modifique e clique em "Adicionar Evento" para salvar.');
+                    return;
+                }
+            }
+        }
+
+        function openAddEvent(date) {
+            document.getElementById('event-date').value = date;
+            document.getElementById('event-title').focus();
+        }
+
+        function clearForm() {
+            document.getElementById('event-title').value = '';
+            document.getElementById('event-duration').value = '2';
+            document.getElementById('impact-slider').value = '0';
+            document.getElementById('impact-value').textContent = '0.00';
+            document.getElementById('event-description').value = '';
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('event-date').value = today;
+            
+            updateImpactDescription();
+        }
+
+        function updateImpactValue() {
+            const slider = document.getElementById('impact-slider');
+            const value = parseInt(slider.value) / 100;
+            document.getElementById('impact-value').textContent = value.toFixed(2);
+            updateImpactDescription();
+        }
+
+        function updateImpactDescription() {
+            const type = document.getElementById('event-type').value;
+            const impact = parseFloat(document.getElementById('impact-value').textContent);
+            
+            let desc = '';
+            if (type === 'expansion') {
+                desc = impact < 0 ? 'Expansão intensa - δ diminui' : 
+                       impact > 0 ? 'Expansão leve - δ aumenta' : 
+                       'Expansão equilibrada';
+            } else if (type === 'consolidation') {
+                desc = impact < 0 ? 'Consolidação profunda - δ diminui' : 
+                       impact > 0 ? 'Consolidação leve - δ aumenta' : 
+                       'Consolidação equilibrada';
+            } else {
+                desc = 'Evento neutro - sem ajuste no δ';
+            }
+            
+            document.getElementById('impact-desc').textContent = desc;
+        }
+
+        // Ajuste automático
+        function calculateSuggestion() {
+            const currentMonthStr = calendarState.currentDate.toISOString().slice(0, 7);
+            let totalImpact = 0;
+            let eventCount = 0;
+            
+            // Calcular impacto médio dos eventos deste mês
+            for (const [date, events] of Object.entries(calendarState.events)) {
+                if (date.startsWith(currentMonthStr)) {
+                    events.forEach(event => {
+                        totalImpact += event.impact;
+                        eventCount++;
+                    });
+                }
+            }
+            
+            const suggestionEl = document.getElementById('suggestion-text');
+            
+            if (eventCount === 0) {
+                suggestionEl.innerHTML = `
+                    <span style="color: #94a3b8;">Adicione eventos para receber sugestões automáticas.</span>
+                `;
+                return;
+            }
+            
+            const avgImpact = totalImpact / eventCount;
+            let suggestion = '';
+            let color = '#22d3ee';
+            
+            if (avgImpact < -0.15) {
+                suggestion = `Seus eventos sugerem <strong>aumentar o δ em ${Math.abs(avgImpact).toFixed(2)}</strong>. Você está fazendo muitas atividades intensas.`;
+                color = '#10b981';
+            } else if (avgImpact > 0.15) {
+                suggestion = `Seus eventos sugerem <strong>diminuir o δ em ${avgImpact.toFixed(2)}</strong>. Você tem espaço para atividades mais desafiadoras.`;
+                color = '#f59e0b';
+            } else {
+                suggestion = `Seu δ está bem ajustado. Impacto médio: <strong>${avgImpact.toFixed(2)}</strong>. Continue assim!`;
+                color = '#3b82f6';
+            }
+            
+            suggestionEl.innerHTML = `
+                <span style="color: ${color};">${suggestion}</span>
+                <div style="margin-top: 10px; font-size: 0.9rem; color: #94a3b8;">
+                    Baseado em ${eventCount} evento(s) este mês.
+                </div>
+            `;
+        }
+
+        function applyAutoAdjust(mode) {
+            const currentMonthStr = calendarState.currentDate.toISOString().slice(0, 7);
+            let totalImpact = 0;
+            let eventCount = 0;
+            
+            for (const [date, events] of Object.entries(calendarState.events)) {
+                if (date.startsWith(currentMonthStr)) {
+                    events.forEach(event => {
+                        totalImpact += event.impact;
+                        eventCount++;
+                    });
+                }
+            }
+            
+            if (eventCount === 0) {
+                alert('Adicione eventos antes de ajustar automaticamente.');
+                return;
+            }
+            
+            let adjustment = totalImpact / eventCount;
+            
+            if (mode === 'aggressive') {
+                adjustment *= 1.5; // Aumenta o ajuste
+            } else if (mode === 'conservative') {
+                adjustment *= 0.5; // Diminui o ajuste
+            }
+            
+            // Aplicar ajuste ao delta
+            const newDelta = Math.max(0.5, Math.min(2.0, systemState.delta + adjustment));
+            systemState.delta = parseFloat(newDelta.toFixed(2));
+            
+            // Atualizar slider e display
+            document.getElementById('delta-slider').value = systemState.delta;
+            updateSystemDisplay();
+            saveState();
+            
+            alert(`δ ajustado para ${systemState.delta.toFixed(2)} usando modo ${mode === 'aggressive' ? 'agressivo' : 'conservador'}!`);
+        }
+
+        function updateStatistics() {
+            const currentMonthStr = calendarState.currentDate.toISOString().slice(0, 7);
+            let expansionCount = 0;
+            let consolidationCount = 0;
+            
+            for (const [date, events] of Object.entries(calendarState.events)) {
+                if (date.startsWith(currentMonthStr)) {
+                    events.forEach(event => {
+                        if (event.type === 'expansion') expansionCount++;
+                        else if (event.type === 'consolidation') consolidationCount++;
+                    });
+                }
+            }
+            
+            document.getElementById('expansion-count').textContent = expansionCount;
+            document.getElementById('consolidation-count').textContent = consolidationCount;
+        }
+
+        function showDayEvents(dateStr) {
+            const events = calendarState.events[dateStr];
+            if (!events || events.length === 0) {
+                alert(`Nenhum evento registrado para ${new Date(dateStr).toLocaleDateString('pt-BR')}`);
+                return;
+            }
+            
+            let message = `Eventos de ${new Date(dateStr).toLocaleDateString('pt-BR')}:\n\n`;
+            events.forEach((event, index) => {
+                message += `${index + 1}. ${event.title} (${event.type}, ${event.duration}h)\n`;
+            });
+            
+            alert(message);
+        }
+
+        // Persistência
+        function loadState() {
+            const saved = localStorage.getItem('transformationSystem');
+            if (saved) {
+                systemState = JSON.parse(saved);
+            }
+            
+            // Atualizar slider
+            document.getElementById('delta-slider').value = systemState.delta;
+        }
+
+        function saveState() {
+            localStorage.setItem('transformationSystem', JSON.stringify(systemState));
+            // Compartilhar apenas os dados necessários
+            const syncData = {
+                a: systemState.a,
+                delta: systemState.delta,
+                lastDecision: systemState.lastDecision,
+                lastUpdate: systemState.lastUpdate
+            };
+            localStorage.setItem('syncSystemState', JSON.stringify(syncData));
+
+            // Sincronizar via BroadcastChannel
+            syncChannel.postMessage({
+                type: 'syncSystemState',
+                data: syncData
+            });
+        }
+
+        function loadEvents() {
+            const saved = localStorage.getItem('transformationEvents');
+            if (saved) {
+                calendarState.events = JSON.parse(saved);
+            }
+        }
+
+        function saveEvents() {
+            localStorage.setItem('transformationEvents', JSON.stringify(calendarState.events));
+
+            // Sincronizar via BroadcastChannel
+            syncChannel.postMessage({
+                type: 'syncEvents',
+                data: calendarState.events
+            });
+        }
+
+        // Função de sincronização entre abas
+        function setupSync() {
+            // Escutar mensagens do BroadcastChannel
+            syncChannel.onmessage = function(e) {
+                const { type, data } = e.data;
+
+                if (type === 'syncSystemState') {
+                    // Atualizar estado do sistema
+                    systemState = {
+                        ...systemState,
+                        ...data
+                    };
+
+                    // Persistir para novas abas
+                    localStorage.setItem('transformationSystem', JSON.stringify(systemState));
+
+                    // Atualizar interface
+                    document.getElementById('delta-slider').value = systemState.delta;
+                    updateSystemDisplay();
+                } else if (type === 'syncEvents') {
+                    // Atualizar eventos
+                    calendarState.events = data;
+
+                    // Persistir para novas abas
+                    localStorage.setItem('transformationEvents', JSON.stringify(calendarState.events));
+
+                    // Re-renderizar
+                    renderCalendar();
+                    renderEvents();
+                    updateStatistics();
+                    calculateSuggestion();
+                }
+            };
+        }
+
+        // Inicializar estatísticas
+        updateStatistics();
+        calculateSuggestion();
+
+        // Configurar sincronização
+        setupSync();
+
+        // Broadcast current state to sync with other tabs
+        setTimeout(() => {
+            const currentSystemState = JSON.parse(localStorage.getItem('transformationSystem') || 'null');
+            const currentEvents = JSON.parse(localStorage.getItem('transformationEvents') || '{}');
+
+            if (currentSystemState) {
+                syncChannel.postMessage({
+                    type: 'syncSystemState',
+                    data: {
+                        a: currentSystemState.a,
+                        delta: currentSystemState.delta,
+                        lastDecision: currentSystemState.lastDecision,
+                        lastUpdate: currentSystemState.lastUpdate
+                    }
+                });
+            }
+
+            if (Object.keys(currentEvents).length > 0) {
+                syncChannel.postMessage({
+                    type: 'syncEvents',
+                    data: currentEvents
+                });
+            }
+        }, 100);
+    </script>
+</body>
+</html>

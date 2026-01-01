@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Calendário Pessoal</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid #334155;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #60a5fa;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+        
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .panel {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .panel h2 {
+            color: #38bdf8;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .panel h2 i {
+            font-size: 1.3rem;
+        }
+        
+        .variable-control {
+            margin-bottom: 20px;
+        }
+        
+        .variable-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 12px;
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .variable-row:hover {
+            background: rgba(51, 65, 85, 0.5);
+            transform: translateX(5px);
+        }
+        
+        .var-info {
+            flex: 1;
+        }
+        
+        .var-name {
+            font-weight: bold;
+            color: #f1f5f9;
+            font-size: 1.1rem;
+        }
+        
+        .var-desc {
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 3px;
+        }
+        
+        .var-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #22d3ee;
+            min-width: 60px;
+            text-align: right;
+        }
+        
+        input[type="range"] {
+            width: 200px;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #334155;
+            border-radius: 4px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+            border: 2px solid #1e293b;
+        }
+        
+        .current-status {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .status-card {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid #334155;
+        }
+        
+        .status-card.active {
+            border-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+        }
+        
+        .status-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #60a5fa;
+            margin: 10px 0;
+        }
+        
+        .cycle-controls {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            flex: 2;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+            flex: 1;
+        }
+        
+        .btn-secondary:hover {
+            background: #475569;
+        }
+        
+        .history-panel {
+            margin-top: 30px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        th {
+            background: #334155;
+            padding: 12px;
+            text-align: left;
+            color: #cbd5e1;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+        }
+        
+        .expansion {
+            color: #10b981;
+            font-weight: bold;
+        }
+        
+        .consolidation {
+            color: #f59e0b;
+            font-weight: bold;
+        }
+        
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        .chart-box {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            height: 300px;
+        }
+        
+        .insights {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            border-left: 5px solid #8b5cf6;
+        }
+        
+        .insight-item {
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(51, 65, 85, 0.3);
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 1024px) {
+            .dashboard, .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .current-status {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .current-status {
+                grid-template-columns: 1fr;
+            }
+            
+            .cycle-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📅 Sistema de Calendário Pessoal</h1>
+            <p class="subtitle">Transforme seu tempo em progresso mensurável | Base matemática: Greg = (81 - a²)/(δ × a)</p>
+        </header>
+        
+        <div class="dashboard">
+            <!-- Painel de Controle de Variáveis -->
+            <div class="panel">
+                <h2>⚙️ Controle de Variáveis</h2>
+                
+                <div class="variable-control">
+                    <div class="variable-row">
+                        <div class="var-info">
+                            <div class="var-name">a (Tempo Qualificado)</div>
+                            <div class="var-desc">Meses de experiência efetiva acumulada</div>
+                        </div>
+                        <div class="var-value" id="a-value">12.5</div>
+                        <input type="range" id="a-slider" min="0" max="50" step="0.1" value="12.5">
+                    </div>
+                    
+                    <div class="variable-row">
+                        <div class="var-info">
+                            <div class="var-name">δ (Delta - Eficiência)</div>
+                            <div class="var-desc">Seu fator pessoal (0.5 = super focado, 2.0 = distraído)</div>
+                        </div>
+                        <div class="var-value" id="delta-value">0.9</div>
+                        <input type="range" id="delta-slider" min="0.5" max="2.0" step="0.1" value="0.9">
+                    </div>
+                    
+                    <div class="variable-row">
+                        <div class="var-info">
+                            <div class="var-name">β (Beta - Reset)</div>
+                            <div class="var-desc">Fator de consolidação trimestral (fixo em 3)</div>
+                        </div>
+                        <div class="var-value">3.0</div>
+                    </div>
+                    
+                    <div class="variable-row">
+                        <div class="var-info">
+                            <div class="var-name">f (Constante Base)</div>
+                            <div class="var-desc">Número fundamental do sistema (fixo em 3)</div>
+                        </div>
+                        <div class="var-value">3.0</div>
+                    </div>
+                </div>
+                
+                <div class="current-status">
+                    <div class="status-card" id="greg-card">
+                        <div>Greg Atual</div>
+                        <div class="status-value" id="greg-value">-6.7</div>
+                        <div>Potencial de Crescimento</div>
+                    </div>
+                    
+                    <div class="status-card" id="decision-card">
+                        <div>Decisão</div>
+                        <div class="status-value" id="decision-value">Consolidação</div>
+                        <div>Próxima Fase</div>
+                    </div>
+                    
+                    <div class="status-card" id="ratio-card">
+                        <div>Expansão/Consolidação</div>
+                        <div class="status-value" id="ratio-value">0.5</div>
+                        <div>Balanço Ideal: > 0.7</div>
+                    </div>
+                </div>
+                
+                <div class="cycle-controls">
+                    <button class="btn-primary" id="next-cycle">▶️ Avançar Ciclo (1 Mês)</button>
+                    <button class="btn-secondary" id="reset">🔄 Reset Sistema</button>
+                </div>
+            </div>
+            
+            <!-- Painel de Status Atual -->
+            <div class="panel">
+                <h2>📈 Status do Sistema</h2>
+                
+                <div style="margin: 20px 0;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                        <span>Progresso Real:</span>
+                        <span id="progress-value" style="color: #60a5fa; font-weight: bold;">5.2</span>
+                    </div>
+                    <div style="background: #334155; height: 20px; border-radius: 10px; overflow: hidden;">
+                        <div id="progress-bar" style="background: linear-gradient(90deg, #10b981, #3b82f6); height: 100%; width: 52%;"></div>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 0.9rem; color: #94a3b8;">
+                        <span>Estagnação</span>
+                        <span>Transformação</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 15px; color: #cbd5e1;">Recomendações do Mês</h3>
+                    <div id="recommendations" style="background: rgba(16, 185, 129, 0.1); padding: 15px; border-radius: 8px; border: 1px solid #10b981;">
+                        <p>🎯 <strong>Foco em:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Sistemas e processos (aumenta δ futuro)</li>
+                            <li>Saúde e relações</li>
+                            <li>Documentar aprendizados</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; font-size: 0.9rem; color: #94a3b8;">
+                    <p>📝 <strong>Instruções:</strong></p>
+                    <ol style="margin-left: 20px; margin-top: 10px;">
+                        <li>Ajuste δ conforme seu foco real no mês</li>
+                        <li>Clique em "Avançar Ciclo" a cada mês real</li>
+                        <li>Acompanhe a relação Expansão/Consolidação</li>
+                        <li>Busque Progresso Real > 10 para transformação</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Gráficos -->
+        <div class="charts-container">
+            <div class="chart-box">
+                <canvas id="evolutionChart"></canvas>
+            </div>
+            <div class="chart-box">
+                <canvas id="phaseChart"></canvas>
+            </div>
+        </div>
+        
+        <!-- Histórico de Ciclos -->
+        <div class="panel history-panel">
+            <h2>📋 Histórico de Ciclos</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ciclo</th>
+                        <th>a Inicial</th>
+                        <th>δ</th>
+                        <th>Greg</th>
+                        <th>Decisão</th>
+                        <th>a Final</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody id="history-body">
+                    <!-- Preenchido por JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Insights -->
+        <div class="insights">
+            <h2>💡 Insights do Sistema</h2>
+            <div id="insights-list">
+                <!-- Preenchido por JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado do sistema (compartilhado)
+        let systemState = {
+            a: 12.5,
+            delta: 0.9,
+            lastDecision: 'consolidation',
+            lastUpdate: new Date().toISOString().split('T')[0]
+        };
+
+        // Histórico (específico do calendario.html)
+        let calendarHistory = [];
+        let expansionCount = 0;
+        let consolidationCount = 0;
+        let cycleNumber = 1;
+
+        // Canal de sincronização entre abas
+        const syncChannel = new BroadcastChannel('transformation-sync');
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSystem();
+            updateDisplay();
+            createCharts();
+
+            // Registrar Service Worker para PWA e notificações
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('Service Worker registrado:', registration);
+                    })
+                    .catch(error => {
+                        console.error('Erro ao registrar Service Worker:', error);
+                    });
+            }
+        });
+
+        // Elementos do DOM
+        const elements = {
+            aValue: document.getElementById('a-value'),
+            aSlider: document.getElementById('a-slider'),
+            deltaValue: document.getElementById('delta-value'),
+            deltaSlider: document.getElementById('delta-slider'),
+            gregValue: document.getElementById('greg-value'),
+            decisionValue: document.getElementById('decision-value'),
+            ratioValue: document.getElementById('ratio-value'),
+            progressValue: document.getElementById('progress-value'),
+            progressBar: document.getElementById('progress-bar'),
+            recommendations: document.getElementById('recommendations'),
+            historyBody: document.getElementById('history-body'),
+            insightsList: document.getElementById('insights-list'),
+            nextCycleBtn: document.getElementById('next-cycle'),
+            resetBtn: document.getElementById('reset'),
+            gregCard: document.getElementById('greg-card'),
+            decisionCard: document.getElementById('decision-card'),
+            ratioCard: document.getElementById('ratio-card')
+        };
+
+        // Event Listeners
+        elements.aSlider.addEventListener('input', function() {
+            systemState.a = parseFloat(this.value);
+            updateDisplay();
+            saveSystemState();
+        });
+
+        elements.deltaSlider.addEventListener('input', function() {
+            systemState.delta = parseFloat(this.value);
+            updateDisplay();
+            saveSystemState();
+        });
+
+        elements.nextCycleBtn.addEventListener('click', advanceCycle);
+        elements.resetBtn.addEventListener('click', resetSystem);
+
+        // Funções principais
+        function initializeSystem() {
+            // Carregar systemState compartilhado
+            const savedSystemState = localStorage.getItem('transformationSystem');
+            if (savedSystemState) {
+                const parsed = JSON.parse(savedSystemState);
+                systemState = { ...systemState, ...parsed };
+            }
+
+            // Carregar histórico específico do calendario
+            const savedHistory = localStorage.getItem('transformationHistory');
+            if (savedHistory) {
+                const parsed = JSON.parse(savedHistory);
+                calendarHistory = parsed.history || [];
+                expansionCount = parsed.expansionCount || 0;
+                consolidationCount = parsed.consolidationCount || 0;
+                cycleNumber = parsed.cycleNumber || 1;
+            } else {
+                // Estado inicial
+                addToHistory(12.5, 0.9, -6.7, 'consolidation', 4.2);
+            }
+
+            // Configurar sincronização
+            window.addEventListener('storage', handleStorageChange);
+            setupSync();
+        }
+
+        function calculateGreg() {
+            // Greg = (81 - a²)/(δ × a)
+            if (systemState.a === 0) return 81 / systemState.delta;
+            const numerator = 81 - Math.pow(systemState.a, 2);
+            return numerator / (systemState.delta * systemState.a);
+        }
+
+        function advanceCycle() {
+            const greg = calculateGreg();
+            let decision, newA, recommendations;
+
+            if (greg > systemState.a) {
+                // Expansão
+                decision = 'expansion';
+                const advancement = greg * (systemState.a / (systemState.a + 1));
+                newA = systemState.a + advancement;
+                expansionCount++;
+
+                recommendations = `
+                    <p>🎯 <strong>Foco em (Expansão):</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Novas habilidades (δ diminui 0.1)</li>
+                        <li>Networking ativo</li>
+                        <li>Projetos arriscados</li>
+                    </ul>
+                `;
+
+                // Diminuir delta ligeiramente durante expansão (aprendizado intenso)
+                systemState.delta = Math.max(0.5, systemState.delta - 0.05);
+            } else {
+                // Consolidação
+                decision = 'consolidation';
+                newA = Math.max(1, systemState.a / 3);
+                consolidationCount++;
+
+                recommendations = `
+                    <p>🎯 <strong>Foco em (Consolidação):</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Sistemas e processos (aumenta δ futuro)</li>
+                        <li>Saúde e relações</li>
+                        <li>Documentar aprendizados</li>
+                    </ul>
+                `;
+
+                // Aumentar delta durante consolidação (melhoria de processos)
+                systemState.delta = Math.min(2.0, systemState.delta + 0.1);
+            }
+
+            // Adicionar ao histórico
+            addToHistory(systemState.a, systemState.delta, greg, decision, newA);
+
+            // Atualizar estado
+            systemState.a = newA;
+            cycleNumber++;
+
+            // Atualizar sliders
+            elements.aSlider.value = systemState.a;
+            elements.deltaSlider.value = systemState.delta;
+
+            // Atualizar display
+            updateDisplay();
+
+            // Salvar estado
+            saveState();
+            saveSystemState();
+        }
+
+        function addToHistory(initialA, delta, greg, decision, finalA) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('pt-BR');
+
+            calendarHistory.unshift({
+                cycle: cycleNumber,
+                initialA: initialA.toFixed(2),
+                delta: delta.toFixed(2),
+                greg: greg.toFixed(2),
+                decision: decision,
+                finalA: finalA.toFixed(2),
+                date: dateStr
+            });
+
+            // Manter apenas últimos 20 ciclos
+            if (calendarHistory.length > 20) {
+                calendarHistory.pop();
+            }
+        }
+
+        function updateDisplay() {
+            const greg = calculateGreg();
+            const decision = greg > systemState.a ? 'expansion' : 'consolidation';
+            const ratio = expansionCount > 0 ?
+                (expansionCount / (expansionCount + consolidationCount)).toFixed(2) :
+                '0.00';
+
+            const progressReal = calculateProgressReal();
+
+            // Atualizar valores
+            elements.aValue.textContent = systemState.a.toFixed(2);
+            elements.deltaValue.textContent = systemState.delta.toFixed(2);
+            elements.gregValue.textContent = greg.toFixed(2);
+            elements.decisionValue.textContent = decision === 'expansion' ? 'Expansão' : 'Consolidação';
+            elements.ratioValue.textContent = ratio;
+            elements.progressValue.textContent = progressReal.toFixed(2);
+            elements.progressBar.style.width = `${Math.min(100, progressReal * 10)}%`;
+
+            // Atualizar recomendações
+            updateRecommendations(decision);
+
+            // Atualizar histórico
+            updateHistoryTable();
+
+            // Atualizar insights
+            updateInsights();
+
+            // Atualizar estilos dos cards
+            updateCardStyles(greg, decision, ratio);
+        }
+
+        function calculateProgressReal() {
+            // Progresso_Real = a × (1/δ) × γ'
+            // γ' = taxa de conclusão (simulada com base no histórico)
+            const completionRate = calendarHistory.length > 0 ?
+                Math.min(1.0, 0.7 + (expansionCount / cycleNumber) * 0.3) :
+                0.7;
+
+            return systemState.a * (1 / systemState.delta) * completionRate;
+        }
+
+        function updateRecommendations(decision) {
+            if (decision === 'expansion') {
+                elements.recommendations.innerHTML = `
+                    <p>🎯 <strong>Foco em (Expansão):</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Novas habilidades (δ diminui 0.1)</li>
+                        <li>Networking ativo</li>
+                        <li>Projetos arriscados</li>
+                    </ul>
+                `;
+                elements.recommendations.style.borderColor = '#10b981';
+                elements.recommendations.style.background = 'rgba(16, 185, 129, 0.1)';
+            } else {
+                elements.recommendations.innerHTML = `
+                    <p>🎯 <strong>Foco em (Consolidação):</strong></p>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Sistemas e processos (aumenta δ futuro)</li>
+                        <li>Saúde e relações</li>
+                        <li>Documentar aprendizados</li>
+                    </ul>
+                `;
+                elements.recommendations.style.borderColor = '#f59e0b';
+                elements.recommendations.style.background = 'rgba(245, 158, 11, 0.1)';
+            }
+        }
+
+        function updateHistoryTable() {
+            let html = '';
+            calendarHistory.forEach(item => {
+                html += `
+                    <tr>
+                        <td>${item.cycle}</td>
+                        <td>${item.initialA}</td>
+                        <td>${item.delta}</td>
+                        <td>${item.greg}</td>
+                        <td class="${item.decision}">${item.decision === 'expansion' ? 'Expansão' : 'Consolidação'}</td>
+                        <td>${item.finalA}</td>
+                        <td>${item.date}</td>
+                    </tr>
+                `;
+            });
+            elements.historyBody.innerHTML = html;
+        }
+
+        function updateInsights() {
+            const progressReal = calculateProgressReal();
+            const ratio = parseFloat(elements.ratioValue.textContent);
+            const greg = calculateGreg();
+            
+            let insights = [];
+            
+            // Insight 1: Progresso Real
+            if (progressReal > 10) {
+                insights.push("🎉 <strong>Excelente!</strong> Seu Progresso Real está acima de 10 - você está transformando sua vida!");
+            } else if (progressReal > 5) {
+                insights.push("📈 <strong>Bom ritmo!</strong> Progresso constante mantido.");
+            } else {
+                insights.push("⚠️ <strong>Atenção:</strong> Progresso abaixo de 5 - considere ajustar δ ou focar mais em expansão.");
+            }
+            
+            // Insight 2: Balanço Expansão/Consolidação
+            if (ratio > 0.7) {
+                insights.push("⚡ <strong>Muita expansão!</strong> Cuidado com burnout. Considere um ciclo de consolidação.");
+            } else if (ratio < 0.3) {
+                insights.push("🔄 <strong>Muita consolidação!</strong> Você pode estar perdendo oportunidades de crescimento.");
+            } else {
+                insights.push("⚖️ <strong>Balanço ideal!</strong> Ótima relação entre expansão e consolidação.");
+            }
+            
+            // Insight 3: Delta
+            if (systemState.delta < 0.8) {
+                insights.push("🎯 <strong>Alta eficiência!</strong> Seu δ está baixo - você está muito focado.");
+            } else if (systemState.delta > 1.5) {
+                insights.push("🌀 <strong>Alta dispersão!</strong> Seu δ está alto - considere técnicas de foco.");
+            }
+
+            // Insight 4: Greg atual
+            if (greg > systemState.a * 2) {
+                insights.push("🚀 <strong>Potencial explosivo!</strong> Greg muito alto - ótimo momento para expansão agressiva.");
+            } else if (greg < 0) {
+                insights.push("⏸️ <strong>Momento de pausa!</strong> Greg negativo - tempo ideal para consolidação profunda.");
+            }
+            
+            // Renderizar insights
+            let insightsHtml = '';
+            insights.forEach(insight => {
+                insightsHtml += `<div class="insight-item">${insight}</div>`;
+            });
+            elements.insightsList.innerHTML = insightsHtml;
+        }
+
+        function updateCardStyles(greg, decision, ratio) {
+            // Card Greg
+            if (greg > 0) {
+                elements.gregCard.style.borderColor = '#10b981';
+                elements.gregCard.style.background = 'rgba(16, 185, 129, 0.1)';
+            } else {
+                elements.gregCard.style.borderColor = '#ef4444';
+                elements.gregCard.style.background = 'rgba(239, 68, 68, 0.1)';
+            }
+            
+            // Card Decisão
+            if (decision === 'expansion') {
+                elements.decisionCard.style.borderColor = '#10b981';
+                elements.decisionCard.style.background = 'rgba(16, 185, 129, 0.1)';
+            } else {
+                elements.decisionCard.style.borderColor = '#f59e0b';
+                elements.decisionCard.style.background = 'rgba(245, 158, 11, 0.1)';
+            }
+            
+            // Card Ratio
+            const ratioNum = parseFloat(ratio);
+            if (ratioNum > 0.7) {
+                elements.ratioCard.style.borderColor = '#10b981';
+                elements.ratioCard.style.background = 'rgba(16, 185, 129, 0.1)';
+            } else if (ratioNum < 0.3) {
+                elements.ratioCard.style.borderColor = '#ef4444';
+                elements.ratioCard.style.background = 'rgba(239, 68, 68, 0.1)';
+            } else {
+                elements.ratioCard.style.borderColor = '#3b82f6';
+                elements.ratioCard.style.background = 'rgba(59, 130, 246, 0.1)';
+            }
+        }
+
+        function createCharts() {
+            // Gráfico 1: Evolução de a e Greg
+            const ctx1 = document.getElementById('evolutionChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: calendarHistory.slice().reverse().map(h => `Ciclo ${h.cycle}`),
+                    datasets: [
+                        {
+                            label: 'a (Tempo Qualificado)',
+                            data: calendarHistory.slice().reverse().map(h => parseFloat(h.finalA)),
+                            borderColor: '#60a5fa',
+                            backgroundColor: 'rgba(96, 165, 250, 0.1)',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Greg',
+                            data: calendarHistory.slice().reverse().map(h => parseFloat(h.greg)),
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e2e8f0'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                        },
+                        y: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico 2: Distribuição de Fases
+            const ctx2 = document.getElementById('phaseChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Expansão', 'Consolidação'],
+                    datasets: [{
+                        data: [expansionCount, consolidationCount],
+                        backgroundColor: ['#10b981', '#f59e0b'],
+                        borderColor: ['#0d966e', '#c47c0a'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#e2e8f0'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function resetSystem() {
+            if (confirm('Tem certeza que deseja resetar todo o sistema? O histórico será perdido.')) {
+                systemState = {
+                    a: 12.5,
+                    delta: 0.9,
+                    lastDecision: 'consolidation',
+                    lastUpdate: new Date().toISOString().split('T')[0]
+                };
+
+                calendarHistory = [];
+                expansionCount = 0;
+                consolidationCount = 0;
+                cycleNumber = 1;
+
+                // Adicionar registro inicial
+                addToHistory(12.5, 0.9, -6.7, 'consolidation', 4.2);
+
+                // Atualizar sliders
+                elements.aSlider.value = systemState.a;
+                elements.deltaSlider.value = systemState.delta;
+
+                updateDisplay();
+                createCharts();
+                saveState();
+
+                alert('Sistema resetado para valores iniciais!');
+            }
+        }
+
+        function saveState() {
+            const historyData = {
+                history: calendarHistory,
+                expansionCount: expansionCount,
+                consolidationCount: consolidationCount,
+                cycleNumber: cycleNumber
+            };
+            localStorage.setItem('transformationHistory', JSON.stringify(historyData));
+        }
+
+        function saveSystemState() {
+            localStorage.setItem('transformationSystem', JSON.stringify(systemState));
+            syncChannel.postMessage({ type: 'systemStateUpdate', data: systemState });
+        }
+
+        function handleStorageChange(e) {
+            if (e.key === 'transformationSystem') {
+                const newState = JSON.parse(e.newValue);
+                systemState = { ...systemState, ...newState };
+                updateDisplay();
+            }
+        }
+
+        function setupSync() {
+            syncChannel.onmessage = function(e) {
+                const { type, data } = e.data;
+                if (type === 'systemStateUpdate') {
+                    systemState = { ...systemState, ...data };
+                    updateDisplay();
+                }
+            };
+        }
+
+        // Inicializar tooltips (simples)
+        const tooltips = {
+            'a': 'Tempo qualificado em meses - representa experiência efetiva acumulada',
+            'delta': 'Sua eficiência pessoal (0.5 = super focado, 2.0 = muito distraído)',
+            'greg': 'Potencial de crescimento calculado: (81 - a²)/(δ × a)',
+            'progress': 'Progresso Real = a × (1/δ) × taxa de conclusão'
+        };
+
+        // Adicionar tooltips básicos
+        document.querySelectorAll('.var-name').forEach(el => {
+            const varName = el.textContent.split(' ')[0];
+            if (tooltips[varName]) {
+                el.title = tooltips[varName];
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teste do Sistema - Calendário</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .status.pending {
+            background: #ff9800;
+            color: white;
+        }
+        
+        .status.success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .status.error {
+            background: #f44336;
+            color: white;
+        }
+        
+        .test-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 20px;
+        }
+        
+        .test-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .test-item {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            background: #f5f5f5;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .test-name {
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .test-result {
+            padding: 5px 15px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .test-result.pass {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .test-result.fail {
+            background: #f44336;
+            color: white;
+        }
+        
+        .test-result.waiting {
+            background: #2196F3;
+            color: white;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .log {
+            background: #1a1a1a;
+            color: #00ff00;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+        }
+        
+        .log-entry.info {
+            color: #00ff00;
+        }
+        
+        .log-entry.success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        
+        .log-entry.error {
+            color: #ff5555;
+            font-weight: bold;
+        }
+        
+        .log-entry.warning {
+            color: #ffaa00;
+        }
+        
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        
+        .summary-item {
+            display: inline-block;
+            margin: 0 20px;
+            font-size: 18px;
+        }
+        
+        .summary-number {
+            font-size: 32px;
+            font-weight: bold;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Teste do Sistema de Notificações</h1>
+            <p>Status: <span class="status pending" id="globalStatus">Aguardando</span></p>
+        </div>
+        
+        <div class="test-section">
+            <h2>⚙️ Controles</h2>
+            <div class="controls">
+                <button onclick="testarTudo()">▶️ Testar Tudo</button>
+                <button onclick="testarBackend()">🔧 Testar Backend</button>
+                <button onclick="testarServiceWorker()">⚡ Testar Service Worker</button>
+                <button onclick="testarNotificacoes()">🔔 Testar Notificações</button>
+                <button onclick="limparLog()">🗑️ Limpar Log</button>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📊 Resultados dos Testes</h2>
+            
+            <div id="testResults">
+                <div class="test-item">
+                    <span class="test-name">1. Service Worker Suportado</span>
+                    <span class="test-result waiting" id="test1">⏳</span>
+                </div>
+                <div class="test-item">
+                    <span class="test-name">2. Service Worker Registrado</span>
+                    <span class="test-result waiting" id="test2">⏳</span>
+                </div>
+                <div class="test-item">
+                    <span class="test-name">3. Notificações Suportadas</span>
+                    <span class="test-result waiting" id="test3">⏳</span>
+                </div>
+                <div class="test-item">
+                    <span class="test-name">4. Permissão de Notificações</span>
+                    <span class="test-result waiting" id="test4">⏳</span>
+                </div>
+                <div class="test-item">
+                    <span class="test-name">5. Backend Acessível</span>
+                    <span class="test-result waiting" id="test5">⏳</span>
+                </div>
+                <div class="test-item">
+                    <span class="test-name">6. Endpoint /api/health</span>
+                    <span class="test-result waiting" id="test6">⏳</span>
+                </div>
+                <div class="test-item">
+                    <span class="test-name">7. NotificationManager Carregado</span>
+                    <span class="test-result waiting" id="test7">⏳</span>
+                </div>
+                <div class="test-item">
+                    <span class="test-name">8. CalendarioApp Carregado</span>
+                    <span class="test-result waiting" id="test8">⏳</span>
+                </div>
+            </div>
+            
+            <div class="summary">
+                <span class="summary-item">
+                    <span class="summary-number" id="totalTests">0</span>
+                    Total
+                </span>
+                <span class="summary-item">
+                    <span class="summary-number" id="passedTests">0</span>
+                    ✅ Passou
+                </span>
+                <span class="summary-item">
+                    <span class="summary-number" id="failedTests">0</span>
+                    ❌ Falhou
+                </span>
+            </div>
+        </div>
+        
+        <div class="test-section">
+            <h2>📝 Log de Execução</h2>
+            <div class="log" id="logContainer"></div>
+        </div>
+    </div>
+
+    <script src="js/notification-manager.js"></script>
+    <script src="js/calendario-app.js"></script>
+
+    <script>
+        // ==========================================
+        // SISTEMA DE LOG
+        // ==========================================
+        
+        function log(message, type = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const timestamp = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${timestamp}] ${message}`;
+            logContainer.appendChild(entry);
+            logContainer.scrollTop = logContainer.scrollHeight;
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+        
+        function limparLog() {
+            document.getElementById('logContainer').innerHTML = '';
+            log('Log limpo', 'info');
+        }
+        
+        // ==========================================
+        // RESULTADOS DOS TESTES
+        // ==========================================
+        
+        let testResults = {
+            total: 8,
+            passed: 0,
+            failed: 0
+        };
+        
+        function setTestResult(testId, passed, message = '') {
+            const element = document.getElementById(`test${testId}`);
+            if (passed) {
+                element.textContent = '✅ PASS';
+                element.className = 'test-result pass';
+                testResults.passed++;
+                log(`✅ Teste ${testId} passou: ${message}`, 'success');
+            } else {
+                element.textContent = '❌ FAIL';
+                element.className = 'test-result fail';
+                testResults.failed++;
+                log(`❌ Teste ${testId} falhou: ${message}`, 'error');
+            }
+            atualizarSummary();
+        }
+        
+        function atualizarSummary() {
+            document.getElementById('totalTests').textContent = testResults.total;
+            document.getElementById('passedTests').textContent = testResults.passed;
+            document.getElementById('failedTests').textContent = testResults.failed;
+            
+            const statusElement = document.getElementById('globalStatus');
+            if (testResults.passed === testResults.total) {
+                statusElement.textContent = 'Todos os testes passaram! ✅';
+                statusElement.className = 'status success';
+            } else if (testResults.failed > 0) {
+                statusElement.textContent = `${testResults.failed} teste(s) falharam ❌`;
+                statusElement.className = 'status error';
+            } else {
+                statusElement.textContent = 'Testando...';
+                statusElement.className = 'status pending';
+            }
+        }
+        
+        // ==========================================
+        // TESTES INDIVIDUAIS
+        // ==========================================
+        
+        async function teste1_ServiceWorkerSupport() {
+            log('Iniciando Teste 1: Service Worker Suportado');
+            const supported = 'serviceWorker' in navigator;
+            setTestResult(1, supported, supported ? 'Navegador suporta SW' : 'Navegador NÃO suporta SW');
+            return supported;
+        }
+        
+        async function teste2_ServiceWorkerRegistered() {
+            log('Iniciando Teste 2: Service Worker Registrado');
+            try {
+                const registration = await navigator.serviceWorker.getRegistration();
+                const registered = registration !== undefined;
+                setTestResult(2, registered, registered ? `SW registrado: ${registration.scope}` : 'SW não registrado');
+                return registered;
+            } catch (error) {
+                setTestResult(2, false, error.message);
+                return false;
+            }
+        }
+        
+        async function teste3_NotificationSupport() {
+            log('Iniciando Teste 3: Notificações Suportadas');
+            const supported = 'Notification' in window;
+            setTestResult(3, supported, supported ? 'Notificações suportadas' : 'Notificações NÃO suportadas');
+            return supported;
+        }
+        
+        async function teste4_NotificationPermission() {
+            log('Iniciando Teste 4: Permissão de Notificações');
+            const permission = Notification.permission;
+            const granted = permission === 'granted';
+            setTestResult(4, granted, `Permissão: ${permission}`);
+            
+            if (!granted && permission === 'default') {
+                log('💡 Dica: Você precisa aceitar as notificações', 'warning');
+            }
+            
+            return granted;
+        }
+        
+        async function teste5_BackendAccessible() {
+            log('Iniciando Teste 5: Backend Acessível');
+            try {
+                const response = await fetch('http://localhost:5000/api/health', {
+                    method: 'GET',
+                    mode: 'cors'
+                });
+                
+                const accessible = response.ok;
+                setTestResult(5, accessible, accessible ? `Status: ${response.status}` : `Erro: ${response.status}`);
+                return accessible;
+            } catch (error) {
+                setTestResult(5, false, `Erro de conexão: ${error.message}`);
+                log('⚠️ Backend não está rodando? Execute: python backend/main.py', 'warning');
+                return false;
+            }
+        }
+        
+        async function teste6_HealthEndpoint() {
+            log('Iniciando Teste 6: Endpoint /api/health');
+            try {
+                const response = await fetch('http://localhost:5000/api/health');
+                const data = await response.json();
+                
+                const valid = data.status === 'ok';
+                setTestResult(6, valid, valid ? `Backend OK: ${data.timestamp}` : 'Resposta inválida');
+                return valid;
+            } catch (error) {
+                setTestResult(6, false, error.message);
+                return false;
+            }
+        }
+        
+        async function teste7_NotificationManagerLoaded() {
+            log('Iniciando Teste 7: NotificationManager Carregado');
+            const loaded = typeof window.notificationManager !== 'undefined';
+            setTestResult(7, loaded, loaded ? 'NotificationManager disponível' : 'NotificationManager NÃO carregado');
+
+            if (!loaded) {
+                log('⚠️ Verifique se js/notification-manager.js foi incluído', 'warning');
+            }
+
+            return loaded;
+        }
+        
+        async function teste8_CalendarioAppLoaded() {
+            log('Iniciando Teste 8: CalendarioApp Carregado');
+            const loaded = typeof window.calendarioApp !== 'undefined';
+            setTestResult(8, loaded, loaded ? 'CalendarioApp disponível' : 'CalendarioApp NÃO carregado');
+
+            if (!loaded) {
+                log('⚠️ Verifique se js/calendario-app.js foi incluído', 'warning');
+            }
+
+            return loaded;
+        }
+        
+        // ==========================================
+        // FUNÇÕES DE TESTE PRINCIPAIS
+        // ==========================================
+        
+        async function testarTudo() {
+            log('='.repeat(50), 'info');
+            log('🚀 Iniciando bateria completa de testes', 'info');
+            log('='.repeat(50), 'info');
+            
+            // Resetar contadores
+            testResults.passed = 0;
+            testResults.failed = 0;
+            
+            // Executar todos os testes
+            await teste1_ServiceWorkerSupport();
+            await teste2_ServiceWorkerRegistered();
+            await teste3_NotificationSupport();
+            await teste4_NotificationPermission();
+            await teste5_BackendAccessible();
+            await teste6_HealthEndpoint();
+            await teste7_NotificationManagerLoaded();
+            await teste8_CalendarioAppLoaded();
+            
+            log('='.repeat(50), 'info');
+            log(`✨ Testes concluídos: ${testResults.passed}/${testResults.total} passaram`, testResults.failed > 0 ? 'warning' : 'success');
+            log('='.repeat(50), 'info');
+        }
+        
+        async function testarBackend() {
+            log('🔧 Testando Backend...', 'info');
+            testResults.passed = 0;
+            testResults.failed = 0;
+            testResults.total = 2;
+            
+            await teste5_BackendAccessible();
+            await teste6_HealthEndpoint();
+            
+            log('🔧 Testes de backend concluídos', 'info');
+        }
+        
+        async function testarServiceWorker() {
+            log('⚡ Testando Service Worker...', 'info');
+            testResults.passed = 0;
+            testResults.failed = 0;
+            testResults.total = 2;
+            
+            await teste1_ServiceWorkerSupport();
+            await teste2_ServiceWorkerRegistered();
+            
+            log('⚡ Testes de Service Worker concluídos', 'info');
+        }
+        
+        async function testarNotificacoes() {
+            log('🔔 Testando Sistema de Notificações...', 'info');
+            testResults.passed = 0;
+            testResults.failed = 0;
+            testResults.total = 4;
+            
+            await teste3_NotificationSupport();
+            await teste4_NotificationPermission();
+            await teste7_NotificationManagerLoaded();
+            
+            // Teste extra: enviar notificação de teste
+            if (Notification.permission === 'granted' && typeof window.notificationManager !== 'undefined') {
+                try {
+                    await window.notificationManager.testarNotificacao();
+                    log('✅ Notificação de teste enviada', 'success');
+                } catch (error) {
+                    log(`❌ Erro ao enviar notificação: ${error.message}`, 'error');
+                }
+            }
+            
+            log('🔔 Testes de notificações concluídos', 'info');
+        }
+        
+        // ==========================================
+        // INICIALIZAÇÃO
+        // ==========================================
+        
+        window.addEventListener('load', () => {
+            log('📱 Página de testes carregada', 'info');
+            log('💡 Clique em "Testar Tudo" para iniciar', 'info');
+            log('', 'info');
+            log('ℹ️ Certifique-se de que:', 'info');
+            log('  1. Backend está rodando (python backend/main.py)', 'info');
+            log('  2. Arquivos JS estão no lugar correto', 'info');
+            log('  3. Está usando HTTPS ou localhost', 'info');
+        });
+    </script>
+</body>
+</html>
